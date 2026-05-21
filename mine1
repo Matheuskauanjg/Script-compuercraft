@@ -2,6 +2,7 @@
 -- Quebra 11 blocos indo
 -- Volta quebrando embaixo
 -- Deposita tudo no baú abaixo do ponto inicial
+-- Usa combustível automaticamente
 
 local tamanho = 11
 
@@ -9,13 +10,28 @@ local tamanho = 11
 -- FUNÇÕES
 -- =========================
 
+local function abastecer()
+    for slot = 1, 16 do
+        turtle.select(slot)
+
+        if turtle.refuel(0) then
+            turtle.refuel()
+        end
+    end
+
+    turtle.select(1)
+end
+
 local function cavarFrente()
     while turtle.detect() do
         turtle.dig()
         sleep(0.2)
     end
 
-    turtle.forward()
+    while not turtle.forward() do
+        turtle.dig()
+        sleep(0.2)
+    end
 end
 
 local function descarregar()
@@ -31,8 +47,10 @@ end
 -- COMBUSTÍVEL
 -- =========================
 
-if turtle.getFuelLevel() < 100 then
-    print("Pouco combustível!")
+abastecer()
+
+if turtle.getFuelLevel() < 50 then
+    print("Combustível insuficiente!")
     return
 end
 
@@ -48,7 +66,7 @@ for i = 1, tamanho do
     end
 end
 
--- desce 1 camada
+-- desce 1 bloco
 while turtle.detectDown() do
     turtle.digDown()
 end
@@ -72,17 +90,16 @@ for i = 1, tamanho do
 end
 
 -- =========================
--- VOLTA ORIENTAÇÃO ORIGINAL
+-- POSIÇÃO ORIGINAL
 -- =========================
 
 turtle.turnLeft()
 turtle.turnLeft()
 
--- sobe de volta
 turtle.up()
 
 -- =========================
--- DEPOSITA ITENS
+-- DESCARREGAR
 -- =========================
 
 descarregar()
