@@ -1,0 +1,90 @@
+-- Turtle mineradora de gerador de pedra
+-- Quebra 11 blocos indo
+-- Volta quebrando embaixo
+-- Deposita tudo no baú abaixo do ponto inicial
+
+local tamanho = 11
+
+-- =========================
+-- FUNÇÕES
+-- =========================
+
+local function cavarFrente()
+    while turtle.detect() do
+        turtle.dig()
+        sleep(0.2)
+    end
+
+    turtle.forward()
+end
+
+local function descarregar()
+    for slot = 1, 16 do
+        turtle.select(slot)
+        turtle.dropDown()
+    end
+
+    turtle.select(1)
+end
+
+-- =========================
+-- COMBUSTÍVEL
+-- =========================
+
+if turtle.getFuelLevel() < 100 then
+    print("Pouco combustível!")
+    return
+end
+
+-- =========================
+-- PRIMEIRA PASSADA
+-- =========================
+
+for i = 1, tamanho do
+    turtle.digDown()
+
+    if i < tamanho then
+        cavarFrente()
+    end
+end
+
+-- desce 1 camada
+while turtle.detectDown() do
+    turtle.digDown()
+end
+
+turtle.down()
+
+-- vira para voltar
+turtle.turnLeft()
+turtle.turnLeft()
+
+-- =========================
+-- VOLTANDO
+-- =========================
+
+for i = 1, tamanho do
+    turtle.digDown()
+
+    if i < tamanho then
+        cavarFrente()
+    end
+end
+
+-- =========================
+-- VOLTA ORIENTAÇÃO ORIGINAL
+-- =========================
+
+turtle.turnLeft()
+turtle.turnLeft()
+
+-- sobe de volta
+turtle.up()
+
+-- =========================
+-- DEPOSITA ITENS
+-- =========================
+
+descarregar()
+
+print("Mineração concluída!")
